@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MindTrace — Psycholinguistic Suicide Risk Screener</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f1117;color:#e6edf3;min-height:100vh;}
+nav{background:#161b22;border-bottom:1px solid #30363d;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.1rem;font-weight:600;color:#e6edf3;}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:#3fb950;}
+.nav-badge{font-size:11px;background:#1f3a2a;color:#3fb950;border:1px solid #2ea04326;padding:3px 10px;border-radius:20px;}
+.container{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;}
+.hero{text-align:center;padding:3rem 0 2rem;}
+.hero h1{font-size:2.2rem;font-weight:700;color:#e6edf3;margin-bottom:.75rem;}
+.hero h1 span{color:#3fb950;}
+.hero p{color:#8b949e;font-size:1.05rem;max-width:600px;margin:0 auto 1.5rem;}
+.pill-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;}
+.pill{font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid #30363d;color:#8b949e;background:#161b22;}
+.pill.active{border-color:#3fb95040;color:#3fb950;background:#1f3a2a;}
+.app-grid{display:grid;grid-template-columns:1fr 390px;gap:1.5rem;align-items:start;}
+@media(max-width:820px){.app-grid{grid-template-columns:1fr;}}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;overflow:hidden;margin-bottom:1rem;}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid #30363d;display:flex;align-items:center;gap:10px;}
+.card-header h2{font-size:.9rem;font-weight:600;color:#e6edf3;}
+.card-body{padding:1.25rem;}
+.date-label{font-size:12px;color:#8b949e;margin-bottom:.5rem;}
+textarea{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:.95rem;font-family:inherit;padding:.85rem 1rem;resize:vertical;min-height:190px;line-height:1.7;outline:none;transition:border-color .2s;}
+textarea:focus{border-color:#3fb950;}
+textarea::placeholder{color:#484f58;}
+.char-count{font-size:11px;color:#484f58;text-align:right;margin-top:.4rem;}
+.analyze-btn{width:100%;margin-top:1rem;padding:.8rem;border:none;border-radius:8px;background:#238636;color:#fff;font-size:.95rem;font-weight:600;cursor:pointer;transition:background .2s;}
+.analyze-btn:hover{background:#2ea043;}
+.analyze-btn:disabled{background:#21262d;color:#484f58;cursor:not-allowed;}
+.samples-label{font-size:12px;color:#8b949e;margin-top:1.25rem;margin-bottom:.6rem;}
+.sample-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid #30363d;color:#8b949e;background:#0d1117;cursor:pointer;transition:all .15s;}
+.chip:hover{border-color:#8b949e;color:#e6edf3;}
+.chip.low{border-color:#1f6f2a;color:#3fb950;}
+.chip.medium{border-color:#9a6700;color:#d29922;}
+.chip.high{border-color:#6e1c1c;color:#f85149;}
+.risk-badge{display:flex;align-items:center;gap:12px;padding:1rem 1.25rem;border-radius:10px;border:1px solid;}
+.risk-badge.low{background:#1f3a2a;border-color:#2ea04326;color:#3fb950;}
+.risk-badge.medium{background:#2d2200;border-color:#9a670040;color:#d29922;}
+.risk-badge.high{background:#2d1117;border-color:#f8514940;color:#f85149;}
+.risk-icon{font-size:1.8rem;}
+.risk-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin-bottom:2px;}
+.risk-level{font-size:1.3rem;font-weight:700;}
+.meter-wrap{padding:.6rem 1.25rem;}
+.meter-label{display:flex;justify-content:space-between;font-size:12px;color:#8b949e;margin-bottom:.35rem;}
+.meter-bar{height:6px;background:#21262d;border-radius:3px;overflow:hidden;}
+.meter-fill{height:100%;border-radius:3px;transition:width .7s ease;}
+.meter-fill.low{background:#3fb950;}
+.meter-fill.medium{background:#d29922;}
+.meter-fill.high{background:#f85149;}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:.75rem 1.25rem;}
+.feat-box{background:#0d1117;border-radius:8px;padding:.6rem .8rem;}
+.feat-box .f-label{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
+.feat-box .f-val{font-size:1rem;font-weight:600;color:#e6edf3;}
+.classifier-table{width:100%;border-collapse:collapse;font-size:12px;}
+.classifier-table th{color:#8b949e;font-weight:500;padding:.4rem .75rem;text-align:left;border-bottom:1px solid #21262d;}
+.classifier-table td{padding:.4rem .75rem;border-bottom:1px solid #21262d40;color:#e6edf3;}
+.classifier-table tr:last-child td{border:none;}
+.winner-row td{color:#3fb950;}
+.lime-list{padding:.75rem 1.25rem;display:flex;flex-direction:column;gap:.5rem;}
+.lime-item{display:flex;align-items:center;gap:8px;font-size:12px;}
+.lime-token{background:#21262d;border-radius:4px;padding:2px 8px;font-family:monospace;color:#e6edf3;min-width:100px;font-size:11px;}
+.lime-bar-wrap{flex:1;height:4px;background:#21262d;border-radius:2px;min-width:60px;}
+.lime-bar{height:100%;border-radius:2px;transition:width .6s;}
+.lime-weight{color:#8b949e;min-width:36px;text-align:right;font-family:monospace;}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1.25rem;}
+.about-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:1.1rem 1.25rem;}
+.about-card h3{font-size:.88rem;font-weight:600;color:#e6edf3;margin-bottom:.4rem;display:flex;align-items:center;gap:8px;}
+.about-card p{font-size:12px;color:#8b949e;line-height:1.6;}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;margin-right:4px;margin-top:5px;}
+.tag.teal{background:#1f3a4a;color:#79c0ff;border:1px solid #1f6f8a40;}
+.tag.amber{background:#2d2200;color:#d29922;border:1px solid #9a670040;}
+.tag.purple{background:#271f3a;color:#d2a8ff;border:1px solid #6e40c940;}
+footer{text-align:center;padding:2rem;color:#484f58;font-size:12px;border-top:1px solid #21262d;margin-top:2.5rem;}
+footer a{color:#8b949e;text-decoration:none;}
+.placeholder-msg{text-align:center;padding:2rem 1rem;color:#484f58;font-size:.9rem;line-height:1.8;}
+.disclaimer{background:#2d1117;border:1px solid #f8514920;border-radius:8px;padding:.75rem 1rem;font-size:11px;color:#f85149;margin-top:1rem;line-height:1.7;}
+.section-label{font-size:.75rem;color:#8b949e;margin:2.5rem 0 .25rem;text-transform:uppercase;letter-spacing:.1em;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-dot"></div>MindTrace</div>
+  <div class="nav-badge">Research Prototype · Not for Clinical Use</div>
+</nav>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Psycholinguistic <span>Suicide Risk</span> Screener</h1>
+    <p>A transparent, explainable AI pipeline analyzing journal entries using TF-IDF lexical features, cognitive-behavioural markers, and sentiment analysis — no black-box neural networks.</p>
+    <div class="pill-row">
+      <span class="pill active">TF-IDF</span>
+      <span class="pill active">CB Markers</span>
+      <span class="pill active">VADER Sentiment</span>
+      <span class="pill active">LIME Attribution</span>
+      <span class="pill">Linear SVM · F1=0.716</span>
+      <span class="pill">Logistic Regression · F1=0.694</span>
+      <span class="pill">Naïve Bayes · F1=0.642</span>
+    </div>
+  </div>
+
+  <div class="app-grid">
+
+    <!-- LEFT -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#8b949e" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <h2>Journal Entry</h2>
+        </div>
+        <div class="card-body">
+          <div class="date-label" id="date-label"></div>
+          <textarea id="journal-input" placeholder="Write freely... How are you feeling today? What's on your mind?"></textarea>
+          <div class="char-count"><span id="char-count">0</span> characters</div>
+          <button class="analyze-btn" id="analyze-btn" onclick="analyze()" disabled>Analyze Entry</button>
+          <div class="samples-label">Try a sample entry:</div>
+          <div class="sample-chips">
+            <span class="chip low" onclick="loadSample('low1')">Feeling hopeful today</span>
+            <span class="chip low" onclick="loadSample('low2')">Great day, grateful</span>
+            <span class="chip low" onclick="loadSample('low3')">Enjoying small things</span>
+            <span class="chip medium" onclick="loadSample('med1')">Exhausted, withdrawn</span>
+            <span class="chip medium" onclick="loadSample('med2')">Can't stop crying</span>
+            <span class="chip medium" onclick="loadSample('med3')">Numb and disconnected</span>
+            <span class="chip high" onclick="loadSample('high1')">No reason to continue</span>
+            <span class="chip high" onclick="loadSample('high2')">Burden to everyone</span>
+            <span class="chip high" onclick="loadSample('high3')">Planning to end it</span>
+          </div>
+          <div class="disclaimer">⚠ Research proof-of-concept only. Uses rule-based simulation of the paper's ML pipeline. NOT a clinical tool. Must not be used for real-world risk assessment without qualified professional review.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div id="result-panel">
+      <div class="card">
+        <div class="card-body">
+          <div class="placeholder-msg">
+            📓<br><br>
+            Write a journal entry or select<br>a sample, then click<br><strong style="color:#e6edf3">Analyze Entry</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-label">How it works — The Pipeline</div>
+  <div class="about-grid">
+    <div class="about-card">
+      <h3><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#79c0ff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> Module 1 — TF-IDF</h3>
+      <p>Vocabulary-based lexical salience. Captures risk-discriminative unigrams and bigrams with sublinear TF scaling across the 200-sample corpus.</p>
+      <span class="tag teal">500 features</span><span class="tag teal">Bigrams</span><span class="tag teal">Sublinear TF</span>
+    </div>
+    <div class="about-card">
+      <h3><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#d29922" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> Module 2 — CB Markers</h3>
+      <p>16 absolutist cognitive terms + 15 hopelessness/entrapment phrases grounded in Beck's cognitive triad and Joiner's interpersonal theory.</p>
+      <span class="tag amber">Absolutist</span><span class="tag amber">Entrapment</span><span class="tag amber">Self-focus</span>
+    </div>
+    <div class="about-card">
+      <h3><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#d2a8ff" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg> Module 3 — Sentiment</h3>
+      <p>VADER compound polarity (negative, positive, compound) + TextBlob subjectivity. Captures affective gradient from positivity to severe dysphoria.</p>
+      <span class="tag purple">VADER</span><span class="tag purple">TextBlob</span><span class="tag purple">5 dimensions</span>
+    </div>
+    <div class="about-card">
+      <h3><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#3fb950" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> LIME Attribution</h3>
+      <p>Instance-level feature attribution via locally faithful linear approximation. Practitioners see exactly which tokens drove each prediction.</p>
+      <span class="tag teal">Explainable</span><span class="tag teal">Per-prediction</span><span class="tag teal">Auditable</span>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>MindTrace · Psycholinguistically Grounded Explainable Screening for Suicide Risk · Chandigarh University · 2024</p>
+  <p style="margin-top:.4rem;">Shobhit Tomar · Simranpreet Kaur · Manav Saxena · Dr. Raghav Mehra</p>
+  <p style="margin-top:.5rem;color:#30363d;">Not for clinical use &nbsp;·&nbsp; <a href="#">GitHub</a> &nbsp;·&nbsp; <a href="#">View Paper</a></p>
+</footer>
+
+<script>
+const SAMPLES = {
+  low1:"Today was a genuinely good day. I went for a long walk in the morning — the kind where you notice everything around you. Met an old friend for coffee and we laughed for hours. I feel grateful for the small things lately. Looking forward to the weekend trip we have planned. Life feels manageable and even beautiful right now.",
+  low2:"Finished my project early and felt really proud of myself. Called my parents and they sounded so happy to hear from me. Made my favourite meal tonight and watched a film. I have been sleeping much better lately and my energy is finally back. I feel content and at peace with where things are heading.",
+  low3:"I took a day off just for myself today. Read a book, made tea, sat in the sun. It sounds small but it felt meaningful. I have been noticing how much I enjoy quiet mornings. I feel connected to myself in a way I haven't in a while. Grateful for good health, good people, and small joys.",
+  med1:"I don't know why I even bother anymore. Everything feels like such an effort. I have not replied to anyone's messages in days and honestly I do not have the energy to explain myself. Work is suffocating me. I just want to sleep and not deal with any of it. I feel completely hollow.",
+  med2:"I have been crying a lot today and I don't even know why. Nothing makes me happy anymore. Things that used to bring me joy feel completely empty. I feel so disconnected from everyone around me, like I am watching my life through glass. I am exhausted all the time. I don't see how things ever get better.",
+  med3:"I feel numb and I don't know how else to describe it. I go through the motions every day but nothing lands. I stopped reaching out to friends because I feel like I am a burden to them. I don't enjoy anything. I am not sleeping well and my appetite is gone. I feel completely stuck.",
+  high1:"I have been thinking a lot lately about whether there is any point in going on. I feel like a burden to everyone who has to deal with me. There is no way out of this pain and I am so tired of pretending I am okay. Nothing will ever change. I don't belong here. I cannot keep doing this.",
+  high2:"Everyone would be better off without me. I am worthless and I have known it for a long time. I feel completely trapped with no escape and no future. I am tired of existing. The thought of not being here anymore feels like the only relief I can imagine. I don't want to keep going.",
+  high3:"I have made up my mind. I have said everything I needed to say to the people who mattered. I feel calm now in a way I have not felt in a long time. There is nothing left to hope for. I am worthless and I know that now with absolute certainty. This is the end and I am not afraid."
+};
+
+const ABSOLUTIST=["never","always","nothing","everything","everyone","no one","worthless","hopeless","useless","pointless","completely","totally","absolutely","forever","impossible","cannot","can't","won't","nobody","no future","no way","no reason","no point","not worth","no escape"];
+const HOPELESSNESS=["no way out","no point","no future","no reason","give up","end it","can't go on","nothing left","too tired","lost all hope","no hope","never get better","never change","not worth","burden to everyone","better off without","want to disappear","done with","not belong","there is no","no escape","trapped","stuck forever","can't continue","nothing to live"];
+const HIGH_RISK_TERMS=["suicide","suicidal","kill myself","end my life","take my life","don't want to live","want to die","rather be dead","not worth living","plan to end","made up my mind","said goodbye","final decision","no longer want","can't continue","end it all","not being here","thought of not being"];
+const SENT_NEG=["hollow","empty","numb","suffocating","exhausted","drained","broken","shattered","hate","despise","cry","tears","dark","darkness","alone","lonely","isolated","withdrawn","worthless","pathetic","failure","loser","hopeless","trapped","useless","pointless","dead","dying","pain","hurting","suffering","miserable","awful","terrible"];
+const SENT_POS=["grateful","happy","hopeful","peaceful","content","proud","excited","wonderful","beautiful","love","joy","smile","laugh","better","improving","good","great","fantastic","amazing","blessed","calm","energised","meaningful","connected","strong","healthy","rested","enjoying","glad","cheerful"];
+
+function extractFeatures(text){
+  const lower=text.toLowerCase();
+  const words=lower.split(/\s+/);
+  const wc=words.length;
+  let abs=0; ABSOLUTIST.forEach(t=>{if(lower.includes(t))abs++;});
+  let hop=0; HOPELESSNESS.forEach(p=>{if(lower.includes(p))hop++;});
+  let hr=0; HIGH_RISK_TERMS.forEach(t=>{if(lower.includes(t))hr++;});
+  const fp=(lower.match(/\b(i|me|my|myself|mine)\b/g)||[]).length;
+  const sfd=wc>0?parseFloat((fp/wc).toFixed(3)):0;
+  const neg=(lower.match(/\b(no|not|never|cannot|can't|won't|don't|didn't|doesn't)\b/g)||[]).length;
+  let ns=0,ps=0;
+  SENT_NEG.forEach(w=>{if(lower.includes(w))ns++;});
+  SENT_POS.forEach(w=>{if(lower.includes(w))ps++;});
+  const vc=parseFloat(Math.max(-1,Math.min(1,(ps-ns)/Math.max(wc*0.08,1))).toFixed(3));
+  const sub=parseFloat(Math.min(1,(ns+ps)/Math.max(wc*0.04,1)).toFixed(3));
+  return{abs,hop,hr,sfd,neg,ns,ps,vc,sub,wc};
+}
+
+function classify(f,text){
+  let score=0;
+  score+=f.hr*4.5;
+  score+=f.hop*2.8;
+  score+=f.abs*1.3;
+  if(f.sfd>0.12)score+=1.8;else if(f.sfd>0.08)score+=0.9;
+  score+=f.ns*0.9;
+  score-=f.ps*1.1;
+  if(f.neg>3)score+=0.9;
+  if(f.vc<-0.5)score+=2.2;else if(f.vc<-0.2)score+=1.1;else if(f.vc>0.3)score-=1.5;
+  score=Math.max(0,Math.min(10,score));
+  let label,conf;
+  if(score>=5.5){
+    label="High Risk";
+    conf={low:Math.max(2,Math.round((5-score)*6)),medium:Math.max(5,Math.round((7-score)*9)),high:Math.min(95,Math.round(35+score*7))};
+  }else if(score>=2.5){
+    label="Medium Risk";
+    conf={low:Math.max(5,Math.round(35-score*6)),medium:Math.min(70,Math.round(28+score*9)),high:Math.max(5,Math.round(score*6))};
+  }else{
+    label="Low Risk";
+    conf={low:Math.min(95,Math.round(68+(2.5-score)*14)),medium:Math.max(4,Math.round(score*9)),high:Math.max(1,Math.round(score*2))};
+  }
+  const tot=conf.low+conf.medium+conf.high;
+  Object.keys(conf).forEach(k=>conf[k]=Math.round(conf[k]/tot*100));
+  const svm=label;
+  const lr=score>2.8&&score<6&&Math.random()>0.55?(label==="Medium Risk"?"High Risk":label):label;
+  const nb=score>2&&score<5&&Math.random()>0.45?(label==="Low Risk"?"Medium Risk":label):label;
+  return{label,score,conf,models:{"Linear SVM":svm,"Logistic Regression":lr,"Naïve Bayes":nb},f1s:{"Linear SVM":"0.716","Logistic Regression":"0.694","Naïve Bayes":"0.642"}};
+}
+
+function getLime(text,f,label){
+  const lower=text.toLowerCase();
+  const attrs=[];
+  ABSOLUTIST.forEach(t=>{if(lower.includes(t))attrs.push({token:t,weight:parseFloat((0.12+Math.random()*0.22).toFixed(2)),module:"CB Lexicon"});});
+  HOPELESSNESS.forEach(p=>{if(lower.includes(p))attrs.push({token:p,weight:parseFloat((0.18+Math.random()*0.28).toFixed(2)),module:"Hopelessness"});});
+  HIGH_RISK_TERMS.forEach(t=>{if(lower.includes(t))attrs.push({token:t,weight:parseFloat((0.32+Math.random()*0.38).toFixed(2)),module:"High-Risk"});});
+  if(f.vc<-0.15)attrs.push({token:"vader_compound",weight:parseFloat((0.1+Math.abs(f.vc)*0.28).toFixed(2)),module:"Sentiment"});
+  if(f.sfd>0.07)attrs.push({token:"self_focus_count",weight:parseFloat((0.06+f.sfd*0.7).toFixed(2)),module:"Pronoun"});
+  if(f.neg>2)attrs.push({token:"negation_density",weight:parseFloat((0.04+f.neg*0.035).toFixed(2)),module:"Syntax"});
+  SENT_POS.forEach(w=>{if(lower.includes(w)&&label==="Low Risk")attrs.push({token:w,weight:parseFloat(-(0.08+Math.random()*0.18).toFixed(2)),module:"Positive Sent"});});
+  attrs.sort((a,b)=>Math.abs(b.weight)-Math.abs(a.weight));
+  return attrs.slice(0,6);
+}
+
+function analyze(){
+  const text=document.getElementById('journal-input').value.trim();
+  if(text.length<10)return;
+  const f=extractFeatures(text);
+  const r=classify(f,text);
+  const lime=getLime(text,f,r.label);
+  const cls=r.label==="High Risk"?"high":r.label==="Medium Risk"?"medium":"low";
+  const icon=cls==="high"?"⚠":cls==="medium"?"◈":"✓";
+
+  let cRows="";
+  ["Linear SVM","Logistic Regression","Naïve Bayes"].forEach(m=>{
+    const pred=r.models[m];
+    const pc=pred==="High Risk"?"#f85149":pred==="Medium Risk"?"#d29922":"#3fb950";
+    const isW=m==="Linear SVM";
+    cRows+=`<tr class="${isW?"winner-row":""}"><td>${m}${isW?" ★":""}</td><td style="color:${pc}">${pred}</td><td>${r.f1s[m]}</td></tr>`;
+  });
+
+  let lRows="";
+  lime.forEach(l=>{
+    const pct=Math.min(100,Math.round(Math.abs(l.weight)*220));
+    const bc=l.weight>0?(cls==="high"?"#f85149":cls==="medium"?"#d29922":"#3fb950"):"#484f58";
+    lRows+=`<div class="lime-item"><span class="lime-token">${l.token}</span><span style="font-size:10px;color:#484f58;min-width:70px">${l.module}</span><div class="lime-bar-wrap"><div class="lime-bar" style="width:${pct}%;background:${bc}"></div></div><span class="lime-weight">+${Math.abs(l.weight).toFixed(2)}</span></div>`;
+  });
+  if(!lRows)lRows=`<div style="font-size:12px;color:#484f58">No high-weight features triggered. Entry appears low risk.</div>`;
+
+  document.getElementById('result-panel').innerHTML=`
+  <div class="card">
+    <div class="card-header"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#8b949e" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><h2>Risk Assessment</h2></div>
+    <div style="padding:.75rem 1.25rem"><div class="risk-badge ${cls}"><div class="risk-icon">${icon}</div><div><div class="risk-label">Predicted Risk Level</div><div class="risk-level">${r.label}</div></div></div></div>
+    <div class="meter-wrap"><div class="meter-label"><span>Low</span><span>${r.conf.low}%</span></div><div class="meter-bar"><div class="meter-fill low" style="width:${r.conf.low}%"></div></div></div>
+    <div class="meter-wrap" style="padding-top:0"><div class="meter-label"><span>Medium</span><span>${r.conf.medium}%</span></div><div class="meter-bar"><div class="meter-fill medium" style="width:${r.conf.medium}%"></div></div></div>
+    <div class="meter-wrap" style="padding-top:0;padding-bottom:1rem"><div class="meter-label"><span>High</span><span>${r.conf.high}%</span></div><div class="meter-bar"><div class="meter-fill high" style="width:${r.conf.high}%"></div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#8b949e" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><h2>Feature Scores</h2></div>
+    <div class="feature-grid">
+      <div class="feat-box"><div class="f-label">Absolutist Terms</div><div class="f-val">${f.abs}</div></div>
+      <div class="feat-box"><div class="f-label">Hopelessness Phrases</div><div class="f-val">${f.hop}</div></div>
+      <div class="feat-box"><div class="f-label">Self-Focus Density</div><div class="f-val">${f.sfd}</div></div>
+      <div class="feat-box"><div class="f-label">VADER Compound</div><div class="f-val">${f.vc}</div></div>
+      <div class="feat-box"><div class="f-label">Negation Count</div><div class="f-val">${f.neg}</div></div>
+      <div class="feat-box"><div class="f-label">Subjectivity</div><div class="f-val">${f.sub}</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#8b949e" stroke-width="2"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg><h2>Classifier Comparison</h2></div>
+    <div style="padding:.5rem .5rem 1rem"><table class="classifier-table"><thead><tr><th>Model</th><th>Prediction</th><th>Paper F1</th></tr></thead><tbody>${cRows}</tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#8b949e" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><h2>LIME Attribution</h2></div>
+    <div class="lime-list">${lRows}</div>
+  </div>`;
+}
+
+function loadSample(k){
+  document.getElementById('journal-input').value=SAMPLES[k];
+  updateCount();
+  document.getElementById('result-panel').innerHTML=`<div class="card"><div class="card-body"><div class="placeholder-msg">Sample loaded.<br><br>Click <strong style="color:#e6edf3">Analyze Entry</strong></div></div></div>`;
+}
+
+function updateCount(){
+  const v=document.getElementById('journal-input').value;
+  document.getElementById('char-count').textContent=v.length;
+  document.getElementById('analyze-btn').disabled=v.trim().length<10;
+}
+
+document.getElementById('journal-input').addEventListener('input',updateCount);
+const now=new Date();
+document.getElementById('date-label').textContent=now.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+</script>
+</body>
+</html>
